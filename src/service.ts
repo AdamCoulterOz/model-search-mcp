@@ -52,7 +52,7 @@ export class ModelSearch {
     opts: { sites?: SiteId[]; limit: number; sort?: SearchOptions["sort"]; freeOnly?: boolean; cursor?: string },
   ): Promise<CombinedSearch> {
     const cursors: Partial<Record<SiteId, string>> = opts.cursor ? decodeCursor(opts.cursor) : {};
-    const wanted = opts.cursor ? (Object.keys(cursors) as SiteId[]) : (opts.sites?.length ? opts.sites : SITES);
+    const wanted = opts.cursor ? (Object.keys(cursors) as SiteId[]) : (opts.sites?.length ? opts.sites : [...this.adapters.keys()]);
     const settled = await Promise.allSettled(
       wanted.map((id) => this.site(id).search(query, { limit: opts.limit, sort: opts.sort, freeOnly: opts.freeOnly, cursor: cursors[id] })),
     );
@@ -167,7 +167,7 @@ export function decodeCursor(cursor: string): Partial<Record<SiteId, string>> {
   }
 }
 
-/** Work out site + model id from a model page URL on any of the three sites. */
+/** Work out site + model id from a model page URL on any of the sites. */
 export function parseModelUrl(input: string): { site: SiteId; id: string } | undefined {
   let u: URL;
   try {
@@ -187,6 +187,16 @@ export function parseModelUrl(input: string): { site: SiteId; id: string } | und
   if (host === "thingiverse.com") {
     const m = /\/thing:(\d+)/.exec(u.pathname);
     return m ? { site: "thingiverse", id: m[1] } : undefined;
+  }
+  if (host === "crealitycloud.com") {
+    // The address holds the model's name, or its id; the site's API takes both.
+    const m = /\/model-detail\/([\w-]+)(?:\/|$)/.exec(u.pathname);
+    return m ? { site: "crealitycloud", id: m[1] } : undefined;
+  }
+  if (host === "sketchfab.com") {
+    // /3d-models/<name>-<uid> or /models/<uid>
+    const m = /\/(?:3d-)?models\/(?:[^/]*-)?([0-9a-f]{32})(?:\/|$)/.exec(u.pathname);
+    return m ? { site: "sketchfab", id: m[1] } : undefined;
   }
   return undefined;
 }

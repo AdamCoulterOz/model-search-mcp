@@ -1,7 +1,7 @@
 {
   "name": "model-search-mcp",
   "version": "0.1.0",
-  "description": "One search across Printables, MakerWorld and Thingiverse, as an MCP server and a small web page",
+  "description": "One search across Printables, MakerWorld, Thingiverse, Creality Cloud and Sketchfab, as an MCP server and a small web page",
   "main": "dist/index.js",
   "directories": {
     "test": "test"

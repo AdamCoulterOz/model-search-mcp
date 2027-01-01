@@ -17,8 +17,10 @@ import { SavedStore } from "./saved.js";
 import { Matcher } from "./matcher.js";
 import { ModelSearch } from "./service.js";
 import { Summarizer } from "./summary.js";
+import { CrealityCloud } from "./sites/crealitycloud.js";
 import { MakerWorld } from "./sites/makerworld.js";
 import { Printables } from "./sites/printables.js";
+import { Sketchfab } from "./sites/sketchfab.js";
 import { Thingiverse } from "./sites/thingiverse.js";
 import { parseKey, readKeyFile, Vault } from "./vault.js";
 import { createWebHandler } from "./web.js";
@@ -53,7 +55,7 @@ const thingiverse = new Thingiverse(vault, {
   clientId: secretFile("THINGIVERSE_CLIENT_ID_FILE") ?? env.THINGIVERSE_CLIENT_ID,
   clientSecret: secretFile("THINGIVERSE_CLIENT_SECRET_FILE") ?? env.THINGIVERSE_CLIENT_SECRET,
 });
-const svc = new ModelSearch([new Printables(), makerworld, thingiverse]);
+const svc = new ModelSearch([new Printables(), makerworld, thingiverse, new CrealityCloud(), new Sketchfab()]);
 
 // Summaries use the person's ChatGPT sign-in (or OPENAI_API_KEY as a fallback).
 const chatgpt = new ChatGPT(
