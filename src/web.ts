@@ -1,4 +1,4 @@
-// The personal web page: search across the three sites, look at a model
+// The personal web page: search across the sites, look at a model
 // (pictures, videos, files, comments), download files, and sign in to
 // MakerWorld and Thingiverse so the service can keep those sessions.
 //
@@ -139,7 +139,7 @@ export function createWebHandler(svc: ModelSearch, mw: MakerWorld, tv: Thingiver
         const fromUrl = url.searchParams.get("url");
         if (fromUrl) {
           const r = parseModelUrl(fromUrl);
-          if (!r) throw new SiteError("printables", "Not a model page URL from the three sites.", "bad_request");
+          if (!r) throw new SiteError("printables", "Not a model page URL from one of the sites.", "bad_request");
           return r;
         }
         const site = url.searchParams.get("site") ?? "";
@@ -335,7 +335,7 @@ export function createWebHandler(svc: ModelSearch, mw: MakerWorld, tv: Thingiver
         const aiStatus = { not_signed_in: 409, sign_in_failed: 400, usage_limit: 429, upstream: 502 } as const;
         return send(res, aiStatus[e.code], { error: e.message, code: e.code });
       }
-      const status = e instanceof SiteError ? ({ needs_sign_in: 401, blocked: 502, not_found: 404, rate_limited: 429, bad_request: 400, upstream: 502 } as const)[e.code] : 500;
+      const status = e instanceof SiteError ? ({ needs_sign_in: 401, website_only: 409, blocked: 502, not_found: 404, rate_limited: 429, bad_request: 400, upstream: 502 } as const)[e.code] : 500;
       return send(res, status, { error: e.message, code: e instanceof SiteError ? e.code : "error" });
     }
   };

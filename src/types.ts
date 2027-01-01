@@ -1,8 +1,10 @@
 // Shared shapes every site adapter returns, so the MCP tools and the web page
-// can treat Printables, MakerWorld and Thingiverse the same way.
+// can treat them all the same way.
 
-export type SiteId = "printables" | "makerworld" | "thingiverse";
-export const SITES: SiteId[] = ["printables", "makerworld", "thingiverse"];
+export type SiteId = "printables" | "makerworld" | "thingiverse" | "crealitycloud" | "sketchfab";
+export const SITES: SiteId[] = ["printables", "makerworld", "thingiverse", "crealitycloud", "sketchfab"];
+/** Names as people know them, for messages and tool descriptions. */
+export const SITE_NAMES = "Printables, MakerWorld, Thingiverse, Creality Cloud and Sketchfab";
 
 export interface Person {
   name: string;
@@ -52,6 +54,8 @@ export interface ModelFile {
   note?: string;
   /** True when a sign-in on the site is needed to download this file. */
   needsSignIn?: boolean;
+  /** Set when only the site's own website offers the file: the page to get it from. */
+  websiteOnly?: string;
   details?: Record<string, unknown>;
 }
 
@@ -129,7 +133,8 @@ export class SiteError extends Error {
   constructor(
     readonly site: SiteId,
     message: string,
-    readonly code: "needs_sign_in" | "blocked" | "not_found" | "rate_limited" | "upstream" | "bad_request" = "upstream",
+    /** website_only = the site offers this on its own pages, and signing in here would not help. */
+    readonly code: "needs_sign_in" | "website_only" | "blocked" | "not_found" | "rate_limited" | "upstream" | "bad_request" = "upstream",
   ) {
     super(message);
   }

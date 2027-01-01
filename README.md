@@ -1,8 +1,8 @@
 # model-search-mcp
 
-One search across **Printables**, **MakerWorld** and **Thingiverse**, as an MCP server for AI agents and a small personal web page.
+One search across **Printables**, **MakerWorld**, **Thingiverse**, **Creality Cloud** and **Sketchfab**, as an MCP server for AI agents and a small personal web page.
 
-- Search all three sites at once, with results mixed so the best hit from each site comes first.
+- Search all the sites at once, with results mixed so the best hit from each site comes first.
 - Full model details: description, author, licence, stats, tags, remix sources, pictures and videos.
 - List and download the files: meshes and CAD files, MakerWorld print profiles (3MF projects), G-code and zip packs.
 - Read the comments (and MakerWorld ratings).
@@ -19,13 +19,15 @@ It talks to each site directly, through the same public APIs their own websites 
 | Printables | Everything: search, details, files, downloads, comments | Not needed |
 | MakerWorld | Search, details, print profile list, comments | Downloads. You sign in with a Bambu Lab account and an emailed 6-digit code. No password is asked for or stored. |
 | Thingiverse | Nothing. The API needs a token. | Everything, if Thingiverse lets the request through (see below) |
+| Creality Cloud | Search, details, file list. Files and comments are only on its website. | Not supported |
+| Sketchfab | Search (downloadable models only), details, comments. Files are only on its website. | Not supported |
 
 **Thingiverse and Cloudflare.** Thingiverse puts a Cloudflare bot check in front of its API. Since late 2026, plain requests get a challenge page instead of data, even from a home connection. This service uses the official API with a token from a [Thingiverse developer app](https://www.thingiverse.com/developers), and you can add that token two ways:
 
 1. Paste the app's **App Token** on the web page, or
 2. Give the service the app's client id and secret, set the app's callback URL to `<web page address>/auth/thingiverse/callback`, then press **Sign in with Thingiverse**.
 
-If Thingiverse still answers with a bot check, the service reports Thingiverse as `blocked` and carries on with the other two sites. It never tries to get around the check.
+If Thingiverse still answers with a bot check, the service reports Thingiverse as `blocked` and carries on with the other sites. It never tries to get around the check.
 
 ## Being a good guest
 

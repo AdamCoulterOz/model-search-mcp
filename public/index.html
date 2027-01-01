@@ -269,7 +269,7 @@ code { font-size: 13px; background: var(--sunken); padding: 1px 5px; border-radi
 <main>
   <section id="v-search">
     <div id="home">
-      <div class="hero"><h1>Find something to print</h1><p>One search across Printables, MakerWorld and Thingiverse.</p><div class="recent" id="recent"></div></div>
+      <div class="hero"><h1>Find something to print</h1><p>One search across Printables, MakerWorld, Thingiverse, Creality Cloud and Sketchfab.</p><div class="recent" id="recent"></div></div>
       <div id="homeSaved"></div>
     </div>
     <div id="found" class="hidden">
@@ -279,6 +279,8 @@ code { font-size: 13px; background: var(--sunken); padding: 1px 5px; border-radi
         <button type="button" class="toggle on" data-site="printables">Printables</button>
         <button type="button" class="toggle on" data-site="makerworld">MakerWorld</button>
         <button type="button" class="toggle on" data-site="thingiverse">Thingiverse</button>
+        <button type="button" class="toggle on" data-site="crealitycloud">Creality Cloud</button>
+        <button type="button" class="toggle on" data-site="sketchfab">Sketchfab</button>
         <button type="button" class="toggle" id="free">Free only</button>
         <button type="button" class="toggle hidden" id="pickMode" title="Pick results that are the same model, to show them as one">Merge duplicates</button>
         <select id="sort" aria-label="Sort"><option value="relevance">Best match</option><option value="popular">Popular</option><option value="newest">Newest</option></select>
@@ -301,7 +303,7 @@ const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 const num = (n) => n == null ? "" : n >= 1e6 ? (n / 1e6).toFixed(1) + "M" : n >= 1000 ? (n / 1000).toFixed(n >= 10000 ? 0 : 1) + "k" : String(n);
 const day = (s) => { const d = new Date(s); return isNaN(d) ? "" : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }); };
 const icon = (n) => `<svg class="i"><use href="#i-${n}"/></svg>`;
-const SITE = { printables: "Printables", makerworld: "MakerWorld", thingiverse: "Thingiverse" };
+const SITE = { printables: "Printables", makerworld: "MakerWorld", thingiverse: "Thingiverse", crealitycloud: "Creality Cloud", sketchfab: "Sketchfab" };
 const keyOf = (m) => m.site + ":" + m.id;
 const hrefOf = (m) => `#/m/${m.site}/${encodeURIComponent(m.id)}`;
 const paras = (t) => String(t ?? "").split(/\n{2,}/).filter((p) => p.trim()).map((p) => `<p>${esc(p.trim()).replace(/\n/g, "<br>")}</p>`).join("");
@@ -447,7 +449,7 @@ $("#results").addEventListener("click", (e) => {
   if (picked.has(c.dataset.key)) picked.delete(c.dataset.key); else if (picked.size < 8) picked.add(c.dataset.key);
   c.classList.toggle("picked", picked.has(c.dataset.key)); paintMergeBar();
 });
-const filters = store.get("filters", { sites: ["printables", "makerworld", "thingiverse"], sort: "relevance", free: false });
+const filters = store.get("filters", { sites: ["printables", "makerworld", "thingiverse", "crealitycloud", "sketchfab"], sort: "relevance", free: false });
 function paintFilters() {
   $$(".toggle[data-site]").forEach((b) => b.classList.toggle("on", filters.sites.includes(b.dataset.site)));
   $("#free").classList.toggle("on", filters.free); $("#sort").value = filters.sort;
@@ -782,7 +784,9 @@ function paintFiles(state) {
     return `<div class="file"><div class="ext">${esc(f.format || f.kind || "")}</div><div class="info"><div class="name">${esc(f.name || f.note || "File")}</div>
       ${n?.purpose ? `<div>${esc(n.purpose)}${n.notes ? ` <span class="muted">${esc(n.notes)}</span>` : ""}</div>` : f.name && f.note ? `<div class="muted">${esc(f.note)}</div>` : ""}
       ${bits.length ? `<div class="meta">${bits.map(esc).join(" · ")}</div>` : ""}</div>
-      <a class="btn sm" href="/api/download?${state.q}&file=${encodeURIComponent(f.id)}" target="_blank" rel="noopener">${icon("down")} Download</a></div>`;
+      ${f.websiteOnly
+        ? `<a class="btn sm" href="${esc(f.websiteOnly)}" target="_blank" rel="noopener">${icon("out")} Get on the website</a>`
+        : `<a class="btn sm" href="/api/download?${state.q}&file=${encodeURIComponent(f.id)}" target="_blank" rel="noopener">${icon("down")} Download</a>`}</div>`;
   };
   el.innerHTML = (state.summary?.file_guide ? `<p style="margin-bottom:12px">${esc(state.summary.file_guide)}</p>` : "") +
     groups.map(([k, title]) => { const g = rows.filter((r) => (r.n?.needed || "") === k); return g.length ? `${title ? `<h3>${title}</h3>` : ""}<div class="files">${g.map(fileRow).join("")}</div>` : ""; }).join("");
@@ -844,7 +848,8 @@ async function showSettings() {
       <p class="muted small" style="margin-top:10px">Or paste the App Token from your app at thingiverse.com/developers. ${st.thingiverseOAuth ? "" : `To use a sign-in button instead, set the app's callback URL to <code>${esc(st.callbackUrl)}</code> and give this service the app's client id and secret.`}</p>
       <div class="row"><input id="tvToken" type="password" placeholder="Thingiverse App Token" style="flex:1"><button id="tvSave" class="btn">Save token</button>
       ${by.thingiverse.signedIn ? '<button id="tvOut" class="btn ghost">Sign out</button>' : ""}</div><p id="tvMsg" class="muted small"></p></section>
-    <section><h2>Printables ${by.printables.signedIn ? state(by.printables) : '<span class="chip good">No sign-in needed</span>'}</h2>${line(by.printables)}</section>`;
+    <section><h2>Printables ${by.printables.signedIn ? state(by.printables) : '<span class="chip good">No sign-in needed</span>'}</h2>${line(by.printables)}</section>
+    ${["crealitycloud", "sketchfab"].map((s) => `<section><h2>${SITE[s]} <span class="chip good">No sign-in needed</span></h2>${line(by[s])}</section>`).join("")}`;
   const act = (btn, msgEl, fn) => { $(btn).onclick = async () => { $(btn).disabled = true; $(msgEl).className = "muted small"; $(msgEl).textContent = "Working…";
     try { $(msgEl).textContent = await fn(); $(msgEl).className = "okc small"; } catch (err) { $(msgEl).textContent = err.message; $(msgEl).className = "error small"; } $(btn).disabled = false; }; };
   const again = (ms) => setTimeout(() => route.view === "settings" && showSettings(), ms);

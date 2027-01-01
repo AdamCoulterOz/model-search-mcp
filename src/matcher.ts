@@ -1,5 +1,5 @@
 // Cross-site duplicate matching: spot the same model posted on more than one
-// of the three sites, so search results can show it once with "also on".
+// of the sites, so search results can show it once with "also on".
 //
 // Evidence, cheapest first:
 //  - from search results alone: title words, designer name, and a small
@@ -25,7 +25,7 @@ const HASH_RETRY_MS = 24 * 3600_000;
 const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
 const DEEP_IMAGES = 4;
 /** Only pictures from the sites' own image servers are fetched for hashing. */
-const IMAGE_HOSTS = ["printables.com", "bblmw.com", "makerworld.com", "thingiverse.com"];
+const IMAGE_HOSTS = ["printables.com", "bblmw.com", "makerworld.com", "thingiverse.com", "creality.com", "sketchfab.com"];
 
 export interface Snap {
   site: SiteId;

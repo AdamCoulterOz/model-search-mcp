@@ -10,21 +10,21 @@ import { AiError, type ChatGPT } from "./chatgpt.js";
 import { parseModelUrl, type ModelSearch } from "./service.js";
 import type { Summarizer } from "./summary.js";
 import { keyOf, type Group, type Matcher } from "./matcher.js";
-import { SITES, SiteError, type SiteId } from "./types.js";
+import { SITE_NAMES, SITES, SiteError, type SiteId } from "./types.js";
 
 const VERSION = "0.1.0";
 const site = z.enum(SITES as [SiteId, ...SiteId[]]);
 
 const modelRef = {
-  site: site.optional().describe("printables, makerworld or thingiverse. Not needed when url is given."),
+  site: site.optional().describe(`One of ${SITES.join(", ")}. Not needed when url is given.`),
   id: z.string().optional().describe("The model id from search_models."),
-  url: z.string().optional().describe("A model page URL from any of the three sites, instead of site + id."),
+  url: z.string().optional().describe("A model page URL from any of the sites, instead of site + id."),
 };
 
 function resolve(args: { site?: SiteId; id?: string; url?: string }): { site: SiteId; id: string } {
   if (args.url) {
     const parsed = parseModelUrl(args.url);
-    if (!parsed) throw new Error("That URL is not a Printables, MakerWorld or Thingiverse model page.");
+    if (!parsed) throw new Error(`That URL is not a model page on ${SITE_NAMES}.`);
     return parsed;
   }
   if (!args.site || !args.id) throw new Error("Give either url, or both site and id.");
@@ -93,7 +93,8 @@ export function buildMcpServer(svc: ModelSearch, opts: McpOptions): McpServer {
     { name: "model-search", version: VERSION },
     {
       instructions:
-        "Search Printables, MakerWorld and Thingiverse together. Start with search_models, then get_model for full details, " +
+        `Search ${SITE_NAMES} together. ` +
+        "Start with search_models, then get_model for full details, " +
         "list_model_files for the downloadable files, list_comments for what makers said, and view_images to look at photos. " +
         "summarize_model gives one structured summary of a model, its files and its comments. " +
         "A model posted on several sites shows once, with the other copies under also_on; merge_models and split_model fix wrong or missed matches. " +
@@ -108,11 +109,12 @@ export function buildMcpServer(svc: ModelSearch, opts: McpOptions): McpServer {
     {
       title: "Search models",
       description:
-        "Search Printables, MakerWorld and Thingiverse at once. Returns model summaries mixed across sites (best of each site first), " +
+        `Search ${SITE_NAMES} at once. ` +
+        "Returns model summaries mixed across sites (best of each site first), " +
         "plus a per-site status line so you can tell when a site failed or needs a sign-in.",
       inputSchema: {
         query: z.string().min(1).describe("What to look for, e.g. 'gridfinity 2x3 bin'."),
-        sites: z.array(site).optional().describe("Limit to these sites. Default: all three."),
+        sites: z.array(site).optional().describe("Limit to these sites. Default: all of them."),
         limit: z.number().int().min(1).max(50).default(10).describe("Results per site."),
         sort: z.enum(["relevance", "popular", "newest", "downloads"]).default("relevance"),
         free_only: z.boolean().default(false).describe("Hide paid / points-locked models where the site says so."),
@@ -155,7 +157,7 @@ export function buildMcpServer(svc: ModelSearch, opts: McpOptions): McpServer {
       title: "List model files",
       description:
         "List the files a model offers: meshes/CAD (STL, 3MF, STEP…), print profiles (MakerWorld 3MF projects with settings), G-code and zip packs. " +
-        "Each has a file_id for get_download_link or download_file, and needsSignIn when the site wants an account first.",
+        "Each has a file_id for get_download_link or download_file, needsSignIn when the site wants an account first, and websiteOnly (a page to open) when the file can't be fetched here at all.",
       inputSchema: modelRef,
       annotations: { readOnlyHint: true, openWorldHint: true },
     },
